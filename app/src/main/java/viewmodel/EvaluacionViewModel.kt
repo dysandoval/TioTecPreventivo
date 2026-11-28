@@ -4,6 +4,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.tiotecpreventivo.data.remote.backend.EvaluacionRemoteRepository
+import kotlinx.coroutines.launch
 
 data class Pregunta(val texto: String)
 
@@ -18,16 +21,23 @@ data class EvaluacionUiState(
     val respuestas: List<Boolean?> = List(6) { null },
     val accionesCompletadas: List<Boolean> = List(6) { false },
     val errorRespuesta: String? = null,
-    val finalizada: Boolean = false
+    val finalizada: Boolean = false,
+    val cargandoServidor: Boolean = false,
+    val errorServidor: String? = null,
+    val evaluacionId: Long? = null
 )
 
 class EvaluacionViewModel : ViewModel() {
+
+    private val repository = EvaluacionRemoteRepository()
 
     val preguntas = listOf(
         Pregunta("¿Mantienes activadas las actualizaciones automáticas?"),
         Pregunta("¿Realizas respaldos periódicos?"),
         Pregunta("¿Usas autenticación de dos factores?"),
-        Pregunta("¿Tienes configurado un método de recuperación de cuenta?"),
+        Pregunta(
+            "¿Tienes configurado un método de recuperación de cuenta?"
+        ),
         Pregunta("¿Evitas reutilizar contraseñas?"),
         Pregunta("¿Mantienes actualizado el sistema operativo?")
     )
@@ -74,6 +84,7 @@ class EvaluacionViewModel : ViewModel() {
             finalizada = true,
             errorRespuesta = null
         )
+
         return true
     }
 
@@ -90,9 +101,14 @@ class EvaluacionViewModel : ViewModel() {
     }
 
     fun recomendaciones(): List<String> {
-        val recomendaciones = uiState.respuestas.mapIndexedNotNull { indice, respuesta ->
-            if (respuesta == false) recomendacionesPorPregunta[indice] else null
-        }
+        val recomendaciones =
+            uiState.respuestas.mapIndexedNotNull { indice, respuesta ->
+                if (respuesta == false) {
+                    recomendacionesPorPregunta[indice]
+                } else {
+                    null
+                }
+            }
 
         return if (recomendaciones.isEmpty()) {
             listOf("Mantén estos hábitos de seguridad digital.")
@@ -115,13 +131,57 @@ class EvaluacionViewModel : ViewModel() {
         }
     }
 
-    fun marcarAccionCompletada(indice: Int, completada: Boolean) {
-        val accionesActualizadas = uiState.accionesCompletadas.toMutableList()
+    fun marcarAccionCompletada(
+        indice: Int,
+        completada: Boolean
+    ) {
+        val accionesActualizadas =
+            uiState.accionesCompletadas.toMutableList()
+
         accionesActualizadas[indice] = completada
 
         uiState = uiState.copy(
             accionesCompletadas = accionesActualizadas
         )
+    }
+
+    fun guardarEnBackend(
+        perfilId: Long,
+        dispositivoId: Long,
+        alExito: () -> Unit
+    ) {
+        if (uiState.cargandoServidor) return
+
+        viewModelScope.launch {
+            uiState = uiState.copy(
+                cargandoServidor = true,
+                errorServidor = null
+            )
+
+            try {
+                val evaluacion = repository.crearEvaluacion(
+                    perfilId = perfilId,
+                    dispositivoId = dispositivoId,
+                    nivelRiesgo = nivelRiesgo(),
+                    respuestasSeguras = respuestasSeguras(),
+                    recomendaciones = recomendaciones().joinToString("\n")
+                )
+
+                uiState = uiState.copy(
+                    cargandoServidor = false,
+                    evaluacionId = evaluacion.id,
+                    errorServidor = null
+                )
+
+                alExito()
+            } catch (e: Exception) {
+                uiState = uiState.copy(
+                    cargandoServidor = false,
+                    errorServidor =
+                        "No se pudo guardar la evaluación en el servidor."
+                )
+            }
+        }
     }
 
     fun reiniciar() {
