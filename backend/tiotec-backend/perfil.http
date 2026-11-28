@@ -1,0 +1,13 @@
+### Crear un perfil
+POST http://localhost:8080/perfiles
+Content-Type: application/json
+
+{
+  "nombre": "Ana",
+  "nivelExperiencia": "Básico"
+}
+
+###
+
+### Listar perfiles
+GET http://localhost:8080/perfiles
