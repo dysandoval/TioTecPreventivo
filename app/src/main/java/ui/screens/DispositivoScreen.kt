@@ -16,12 +16,14 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.tiotecpreventivo.viewmodel.DispositivoViewModel
 
 @Composable
 fun DispositivoScreen(
     viewModel: DispositivoViewModel,
+    perfilId: Long,
     onContinuar: () -> Unit
 ) {
     val state = viewModel.uiState
@@ -41,10 +43,12 @@ fun DispositivoScreen(
         Text("Ingresa información ficticia del dispositivo.")
 
         OutlinedTextField(
+            modifier = Modifier.fillMaxWidth().testTag("dispositivo-nombre"),
             value = state.nombre,
             onValueChange = viewModel::cambiarNombre,
             label = { Text("Nombre del dispositivo") },
             placeholder = { Text("Ejemplo: Mi teléfono") },
+            enabled = !state.cargando,
             isError = state.nombreError != null,
             trailingIcon = {
                 if (state.nombreError != null) {
@@ -59,15 +63,16 @@ fun DispositivoScreen(
                 state.nombreError?.let {
                     Text(it, color = MaterialTheme.colorScheme.error)
                 }
-            },
-            modifier = Modifier.fillMaxWidth()
+            }
         )
 
         OutlinedTextField(
+            modifier = Modifier.fillMaxWidth().testTag("dispositivo-tipo"),
             value = state.tipo,
             onValueChange = viewModel::cambiarTipo,
             label = { Text("Tipo de dispositivo") },
             placeholder = { Text("Ejemplo: Teléfono") },
+            enabled = !state.cargando,
             isError = state.tipoError != null,
             trailingIcon = {
                 if (state.tipoError != null) {
@@ -82,15 +87,16 @@ fun DispositivoScreen(
                 state.tipoError?.let {
                     Text(it, color = MaterialTheme.colorScheme.error)
                 }
-            },
-            modifier = Modifier.fillMaxWidth()
+            }
         )
 
         OutlinedTextField(
+            modifier = Modifier.fillMaxWidth().testTag("dispositivo-sistema"),
             value = state.sistemaOperativo,
             onValueChange = viewModel::cambiarSistemaOperativo,
             label = { Text("Sistema operativo") },
             placeholder = { Text("Ejemplo: Android") },
+            enabled = !state.cargando,
             isError = state.sistemaError != null,
             trailingIcon = {
                 if (state.sistemaError != null) {
@@ -105,25 +111,20 @@ fun DispositivoScreen(
                 state.sistemaError?.let {
                     Text(it, color = MaterialTheme.colorScheme.error)
                 }
-            },
-            modifier = Modifier.fillMaxWidth()
+            }
+        )
+
+        EstadoGuardado(
+            cargando = state.cargando,
+            guardado = state.dispositivoId != null,
+            error = state.errorServidor
         )
 
         Button(
-            onClick = {
-                if (viewModel.validarFormulario()) {
-                    onContinuar()
-                }
-            }
+            onClick = { viewModel.guardarEnBackend(perfilId, onContinuar) },
+            enabled = !state.cargando
         ) {
             Text("Continuar a evaluación")
-        }
-
-        if (state.validado) {
-            Text(
-                text = "Dispositivo validado correctamente.",
-                color = MaterialTheme.colorScheme.primary
-            )
         }
     }
 }

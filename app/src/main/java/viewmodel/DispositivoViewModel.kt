@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.tiotecpreventivo.data.remote.backend.DispositivoRemoteRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 data class DispositivoUiState(
@@ -28,11 +29,19 @@ class DispositivoViewModel : ViewModel() {
     var uiState by mutableStateOf(DispositivoUiState())
         private set
 
+    private var perfilGuardado: Long? = null
+
+    fun reiniciar() {
+        perfilGuardado = null
+        uiState = DispositivoUiState()
+    }
+
     fun cambiarNombre(nombre: String) {
         uiState = uiState.copy(
             nombre = nombre,
             nombreError = null,
             validado = false,
+            dispositivoId = null,
             errorServidor = null
         )
     }
@@ -42,6 +51,7 @@ class DispositivoViewModel : ViewModel() {
             tipo = tipo,
             tipoError = null,
             validado = false,
+            dispositivoId = null,
             errorServidor = null
         )
     }
@@ -51,6 +61,7 @@ class DispositivoViewModel : ViewModel() {
             sistemaOperativo = sistemaOperativo,
             sistemaError = null,
             validado = false,
+            dispositivoId = null,
             errorServidor = null
         )
     }
@@ -95,7 +106,11 @@ class DispositivoViewModel : ViewModel() {
         perfilId: Long,
         alExito: () -> Unit
     ) {
-        if (!validarFormulario()) return
+        if (uiState.cargando || !validarFormulario()) return
+        if (uiState.dispositivoId != null && perfilGuardado == perfilId) {
+            alExito()
+            return
+        }
 
         viewModelScope.launch {
             uiState = uiState.copy(
@@ -103,28 +118,27 @@ class DispositivoViewModel : ViewModel() {
                 errorServidor = null
             )
 
-            try {
-                val dispositivo = repository.crearDispositivo(
+            val dispositivo = try {
+                repository.crearDispositivo(
                     perfilId = perfilId,
-                    nombre = uiState.nombre,
-                    tipo = uiState.tipo,
-                    sistemaOperativo = uiState.sistemaOperativo
+                    nombre = uiState.nombre.trim(),
+                    tipo = uiState.tipo.trim(),
+                    sistemaOperativo = uiState.sistemaOperativo.trim()
                 )
 
-                uiState = uiState.copy(
-                    cargando = false,
-                    dispositivoId = dispositivo.id,
-                    errorServidor = null
-                )
-
-                alExito()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 uiState = uiState.copy(
                     cargando = false,
                     errorServidor =
-                        "No se pudo guardar el dispositivo en el servidor."
+                        "No se pudo guardar el dispositivo. Revisa la conexión e inténtalo de nuevo."
                 )
+                return@launch
             }
+            perfilGuardado = perfilId
+            uiState = uiState.copy(cargando = false, dispositivoId = dispositivo.id)
+            alExito()
         }
     }
 }

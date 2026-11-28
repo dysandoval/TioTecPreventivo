@@ -6,6 +6,7 @@ class AlertasRepository {
         return CisaRetrofitClient.api
             .obtenerCatalogo()
             .vulnerabilities
+            .sortedByDescending { it.fechaAgregada }
             .take(10)
     }
 }

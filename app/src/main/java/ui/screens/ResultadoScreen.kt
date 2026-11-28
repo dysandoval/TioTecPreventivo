@@ -45,6 +45,8 @@ fun ResultadoScreen(
             style = MaterialTheme.typography.headlineMedium
         )
 
+        Text("Evaluación guardada en el servidor", color = MaterialTheme.colorScheme.primary)
+
         Card(
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -124,10 +126,7 @@ fun ResultadoScreen(
         }
 
         Button(
-            onClick = {
-                viewModel.reiniciar()
-                onVolverAlInicio()
-            },
+            onClick = onVolverAlInicio,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Volver al inicio")

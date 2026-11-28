@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.tiotecpreventivo.data.remote.backend.EvaluacionRemoteRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 data class Pregunta(val texto: String)
@@ -150,7 +151,11 @@ class EvaluacionViewModel : ViewModel() {
         dispositivoId: Long,
         alExito: () -> Unit
     ) {
-        if (uiState.cargandoServidor) return
+        if (!uiState.finalizada || uiState.cargandoServidor) return
+        if (uiState.evaluacionId != null) {
+            alExito()
+            return
+        }
 
         viewModelScope.launch {
             uiState = uiState.copy(
@@ -158,8 +163,8 @@ class EvaluacionViewModel : ViewModel() {
                 errorServidor = null
             )
 
-            try {
-                val evaluacion = repository.crearEvaluacion(
+            val evaluacion = try {
+                repository.crearEvaluacion(
                     perfilId = perfilId,
                     dispositivoId = dispositivoId,
                     nivelRiesgo = nivelRiesgo(),
@@ -167,20 +172,18 @@ class EvaluacionViewModel : ViewModel() {
                     recomendaciones = recomendaciones().joinToString("\n")
                 )
 
-                uiState = uiState.copy(
-                    cargandoServidor = false,
-                    evaluacionId = evaluacion.id,
-                    errorServidor = null
-                )
-
-                alExito()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 uiState = uiState.copy(
                     cargandoServidor = false,
                     errorServidor =
-                        "No se pudo guardar la evaluación en el servidor."
+                        "No se pudo guardar la evaluación. Revisa la conexión e inténtalo de nuevo."
                 )
+                return@launch
             }
+            uiState = uiState.copy(cargandoServidor = false, evaluacionId = evaluacion.id)
+            alExito()
         }
     }
 

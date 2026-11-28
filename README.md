@@ -1,146 +1,117 @@
 # TíoTec Preventivo
 
-## Descripción
+Aplicación Android en Kotlin y Jetpack Compose para evaluar hábitos de seguridad digital. El flujo registra un perfil ficticio y un dispositivo, plantea seis preguntas, calcula el nivel de riesgo y muestra recomendaciones y un checklist. La foto de perfil es opcional y permanece en el dispositivo.
 
-TíoTec Preventivo es una aplicación Android orientada a promover hábitos de seguridad digital. Permite registrar un perfil ficticio y un dispositivo, responder una evaluación preventiva y recibir recomendaciones según el nivel de riesgo detectado.
-
-La aplicación está pensada para personas que no necesariamente tienen conocimientos técnicos avanzados.
-
-## Funcionalidades
-
-- Creación de perfil ficticio.
-- Validación de nombre y nivel de experiencia digital.
-- Captura opcional de foto de perfil mediante la cámara.
-- Registro y validación de dispositivo.
-- Evaluación preventiva de seis preguntas.
-- Cálculo de riesgo alto, medio o bajo.
-- Recomendaciones según las respuestas inseguras.
-- Checklist de acciones preventivas.
-- Recordatorio mediante notificación local.
-- Historial local de evaluaciones.
-- Animación de progreso y transición entre preguntas.
-- Tema visual basado en Material 3.
-
-## Tecnologías utilizadas
-
-- Kotlin
-- Android Studio
-- Jetpack Compose
-- Material 3
-- ViewModel
-- Navigation Compose
-- Room
-- WorkManager
-- Coil
-- JUnit
-
-## Flujo de la aplicación
+## Arquitectura
 
 ```text
-Inicio
-  ↓
-Perfil ficticio + foto opcional
-  ↓
-Registro de dispositivo
-  ↓
-Evaluación preventiva
-  ↓
-Resultado de riesgo y recomendaciones
-  ├─ Checklist preventivo + recordatorio
-  └─ Historial local
+Jetpack Compose y Navigation Compose
+  ├─ ViewModels → Retrofit y Gson → API REST Spring Boot → Spring Data JPA → H2
+  ├─ AlertasViewModel → Retrofit y Gson → catálogo público CISA KEV por HTTPS
+  └─ Historial local → repositorio → Room
+
+Checklist → WorkManager → notificación local
 ```
 
-## Validaciones
+El proyecto incluye una aplicación Spring Boot con tres recursos REST. Android usa los identificadores devueltos por el servidor para asociar cada dispositivo con su perfil y cada evaluación con ambos. El resultado confirma el guardado remoto. La pantalla **Consultar registros** carga los perfiles y, al elegir uno, sus dispositivos y evaluaciones. Los formularios conservan los datos ante un error de conexión para permitir reintentar.
 
-Validaciones
-La aplicación valida los datos antes de permitir el avance:
-- El nombre del perfil debe tener al menos tres caracteres.
-- El nivel de experiencia digital es obligatorio.
-- El nombre del dispositivo debe tener al menos tres caracteres.
-- El tipo de dispositivo es obligatorio.
-- El sistema operativo es obligatorio.
-- Cada pregunta de la evaluación debe responderse antes de continuar.
+El resultado permite guardar una copia en Room con el avance del checklist. El riesgo es alto con 0–2 respuestas seguras, medio con 3–4 y bajo con 5–6. Cada respuesta insegura agrega su recomendación correspondiente.
 
-## Recursos nativos utilizados
+## Endpoints que usa Android
 
-Recursos nativos utilizados
-- Cámara: permite tomar una foto opcional para el perfil.
-- Notificaciones: permite programar un recordatorio para revisar el checklist preventivo.
-- Almacenamiento local: guarda el historial de evaluaciones mediante Room.
+| Método y ruta | Datos |
+| --- | --- |
+| `POST /perfiles` | `nombre`, `nivelExperiencia`. Devuelve el perfil con `id`. |
+| `GET /perfiles` | Lista de perfiles. |
+| `POST /dispositivos` | `perfilId`, `nombre`, `tipo`, `sistemaOperativo`. Devuelve el dispositivo con `id`. |
+| `GET /dispositivos/perfil/{perfilId}` | Dispositivos asociados al perfil. |
+| `POST /evaluaciones` | `perfilId`, `dispositivoId`, `nivelRiesgo`, `respuestasSeguras`, `recomendaciones`. Devuelve la evaluación con `id`. |
+| `GET /evaluaciones/perfil/{perfilId}` | Evaluaciones asociadas al perfil. |
 
-## Pruebas unitarias
+Los `POST` reciben JSON y devuelven `201 Created`. La app usa creación y consulta. Los controladores Spring Boot también exponen operaciones `GET`, `PUT` y `DELETE` por identificador.
 
-Pruebas unitarias
-Se implementaron pruebas unitarias para la lógica de los ViewModels:
-- PerfilViewModelTest
-  - Nombre inválido.
-  - Nivel de experiencia vacío.
-  - Formulario válido.
-- DispositivoViewModelTest
-  - Nombre de dispositivo inválido.
-  - Tipo de dispositivo vacío.
-  - Formulario válido.
-- EvaluacionViewModelTest
-  - No permite avanzar sin responder.
-  - Cálculo de riesgo alto.
-  - Cálculo de riesgo medio.
-  - Cálculo de riesgo bajo.
-Para ejecutar las pruebas desde Android Studio:
-1. Abre la carpeta app/src/test.
-2. Haz clic derecho sobre una clase de prueba.
-3. Selecciona Run.
+### API externa
 
-## Ejecución del proyecto
+**Alertas de seguridad** consulta el [catálogo público CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) con un `GET` al [feed JSON oficial](https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json). Presenta hasta diez incorporaciones ordenadas por fecha, con identificador CVE, proveedor, producto y acción recomendada. La consulta es independiente del backend propio y tiene estados de carga, catálogo vacío y error con reintento. Requiere internet y no envía datos del perfil a CISA.
 
-Ejecución del proyecto
-1. Clona el repositorio:
-git clone https://github.com/dysandoval/TioTecPreventivo.git
-2. Abre el proyecto con Android Studio.
-3. Espera a que Gradle sincronice las dependencias.
-4. Conecta un teléfono Android o inicia un emulador.
-5. Presiona el botón Run ▶.
+## Ejecutar en Windows
 
-## Permisos
+Requisitos: Android Studio con SDK 37.0 y el Gradle Wrapper del proyecto (JDK 25 para el daemon). Spring Boot usa JDK 21 y Maven Wrapper. Para instalar, se necesita un dispositivo con Android 7.0 (API 24) o superior.
 
-Permisos
-La aplicación solicita los siguientes permisos:
-- CAMERA: para tomar la foto opcional del perfil.
-- POST_NOTIFICATIONS: para enviar recordatorios del checklist.
+En una terminal, desde la raíz del proyecto:
 
-## Trabajo futuro
+```powershell
+Set-Location backend/tiotec-backend
+$env:SERVER_ADDRESS = '127.0.0.1'
+.\mvnw.cmd spring-boot:run
+```
 
-Trabajo futuro
-- Conectar la aplicación con microservicios desarrollados en Spring Boot.
-- Consumir una API externa relacionada con seguridad digital.
-- Generar un APK firmado en modo release.
-- Agregar capturas de pantalla de las pantallas principales.
+Spring Boot escucha en el puerto 8080 y guarda los datos en `backend/tiotec-backend/data/` por defecto. Para una sesión descartable, define `$env:SPRING_DATASOURCE_URL = 'jdbc:h2:mem:tiotec-pruebas'` antes de iniciar el servicio. La API local está destinada a datos ficticios y carece de autenticación.
 
-## Capturas de pantalla
+En otra terminal, desde la raíz, con Android SDK configurado:
 
-### Inicio
+```powershell
+adb reverse tcp:8080 tcp:8080
+.\gradlew.bat :app:assembleDebug
+```
 
-![Pantalla de inicio](docs/images/inicio.png.png)
+Debug y release usan `http://127.0.0.1:8080/` en el dispositivo. `adb reverse` conecta ese puerto al computador, tanto en el emulador como en el teléfono por USB. Al compilar puedes cambiar la URL con `-PbackendBaseUrl=https://servidor.example/`. Android permite HTTP cuando la URL de compilación usa `http://`.
 
-### Perfil
+## Pruebas
 
-![Pantalla de perfil](docs/images/perfil.png.png)
+Desde la raíz del proyecto:
 
-### Dispositivo
+```powershell
+.\gradlew.bat :app:testDebugUnitTest
+.\gradlew.bat :app:connectedDebugAndroidTest
+```
 
-![Pantalla de dispositivo](docs/images/dispositivo.png.png)
+- `DispositivoViewModelTest` verifica nombre, tipo y sistema operativo obligatorios, corrección de errores e invalidación tras editar.
+- `EvaluacionViewModelTest` verifica respuestas obligatorias en las seis preguntas, los siete puntajes, recomendaciones, checklist y reinicio.
+- `FlujoPreventivoTest` usa Spring Boot real. Completa los formularios, comprueba la validación de respuesta, revisa el resultado y el checklist, guarda en el historial Room y recupera los datos del servidor desde la interfaz. Una segunda prueba abre el catálogo CISA y comprueba que aparecen alertas.
 
-### Evaluación
+La ejecución de entrega pasó 11 pruebas unitarias de Android, 2 pruebas instrumentadas en emulador Android 17 y la prueba de arranque de Spring Boot 4.2.0 con H2. Para las pruebas de interfaz se utilizó el mismo código de backend sobre Spring Boot 4.0.5 con H2 en memoria.
 
-![Pantalla de evaluación](docs/images/evaluacion.png.png)
+Las pruebas instrumentadas necesitan un dispositivo autorizado por ADB, `adb reverse tcp:8080 tcp:8080`, Spring Boot en el puerto 8080 e internet para CISA. El flujo crea registros ficticios, por lo que conviene iniciar Spring Boot con H2 en memoria.
 
-### Resultado
+## Firma e instalación del APK release
 
-![Pantalla de resultado](docs/images/resultado.png.png)
+La variante release se compila con la optimización parcial de R8 desactivada para evitar el error de inicialización de WorkManager observado en el emulador Android 17.
 
-### Checklist preventivo
+`app/build.gradle.kts` lee `TIOTEC_KEYSTORE`, `TIOTEC_STORE_PASSWORD`, `TIOTEC_KEY_ALIAS` y `TIOTEC_KEY_PASSWORD` del entorno. Configura las cuatro variables con los valores de tu JKS. Con la llave académica de esta entrega, el alias es `tiotec-academico`. La llave y la contraseña local quedan excluidas de Git. Conserva la misma llave para instalar actualizaciones firmadas. En el usuario de Windows que generó la llave académica se pueden preparar las variables con estos comandos:
 
-![Pantalla de checklist](docs/images/checklist.png.png)
+```powershell
+$env:TIOTEC_KEYSTORE = (Resolve-Path '.release-local/tiotec-academico.jks').Path
+$credencial = [pscredential]::new('tiotec', (Import-Clixml '.release-local/password.clixml'))
+$env:TIOTEC_STORE_PASSWORD = $credencial.GetNetworkCredential().Password
+$env:TIOTEC_KEY_PASSWORD = $env:TIOTEC_STORE_PASSWORD
+$env:TIOTEC_KEY_ALIAS = 'tiotec-academico'
+```
 
-### Historial
+```powershell
+.\gradlew.bat :app:assembleRelease
+apksigner verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
+adb devices -l
+adb reverse tcp:8080 tcp:8080
+adb install -r app/build/outputs/apk/release/app-release.apk
+```
 
-![Pantalla de historial](docs/images/historial.png.png)
+El APK generado superó la verificación de APK Signature Scheme v2. Se instaló y abrió en el emulador Android 17, donde se consultaron perfiles, dispositivos y evaluaciones de Spring Boot 4.2.0. También se verificó el mensaje de error al desconectar el túnel ADB y la recuperación de la consulta al restablecerlo y pulsar **Reintentar**. La prueba en un teléfono físico queda pendiente. Su SHA-256 es `025135A01B25F9EA35EFB7B75F407E75A50CD62D36F6B7A2CB91809A061E3C7D`.
+
+Usa `apksigner` desde `build-tools` y `adb` desde `platform-tools` del SDK. Para instalar en un teléfono, habilita la depuración USB y autoriza el computador. Si hay varios dispositivos, especifica `adb -s <serial>`.
+
+## Capturas
+
+Estas tres capturas se obtuvieron en el emulador durante el flujo y la consulta del catálogo en vivo.
+
+| Resultado sincronizado | Consulta de registros | Alertas de CISA |
+| --- | --- | --- |
+| ![Resultado sincronizado](docs/images/resultado-sincronizado.png) | ![Registros del servidor](docs/images/registros-servidor.png) | ![Alertas de seguridad](docs/images/alertas-cisa.png) |
+
+| Inicio | Perfil | Dispositivo |
+| --- | --- | --- |
+| ![Inicio](docs/images/inicio.png.png) | ![Perfil](docs/images/perfil.png.png) | ![Dispositivo](docs/images/dispositivo.png.png) |
+
+| Evaluación | Resultado | Checklist | Historial |
+| --- | --- | --- | --- |
+| ![Evaluación](docs/images/evaluacion.png.png) | ![Resultado](docs/images/resultado.png.png) | ![Checklist](docs/images/checklist.png.png) | ![Historial](docs/images/historial.png.png) |

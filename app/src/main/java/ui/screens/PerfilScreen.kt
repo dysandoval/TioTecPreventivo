@@ -35,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -157,9 +158,11 @@ fun PerfilScreen(
 
         // Campo Nombre
         OutlinedTextField(
+            modifier = Modifier.fillMaxWidth().testTag("perfil-nombre"),
             value = state.nombre,
             onValueChange = viewModel::cambiarNombre,
             label = { Text("Nombre ficticio") },
+            enabled = !state.cargando,
             singleLine = true,
             isError = state.nombreError != null,
             trailingIcon = {
@@ -175,16 +178,17 @@ fun PerfilScreen(
                 state.nombreError?.let { error ->
                     Text(error, color = MaterialTheme.colorScheme.error)
                 }
-            },
-            modifier = Modifier.fillMaxWidth()
+            }
         )
 
         // Campo Nivel de Experiencia
         OutlinedTextField(
+            modifier = Modifier.fillMaxWidth().testTag("perfil-experiencia"),
             value = state.nivelExperiencia,
             onValueChange = viewModel::cambiarNivel,
             label = { Text("Nivel de experiencia digital") },
             placeholder = { Text("Ejemplo: Básico") },
+            enabled = !state.cargando,
             singleLine = true,
             isError = state.nivelError != null,
             trailingIcon = {
@@ -200,17 +204,18 @@ fun PerfilScreen(
                 state.nivelError?.let { error ->
                     Text(error, color = MaterialTheme.colorScheme.error)
                 }
-            },
-            modifier = Modifier.fillMaxWidth()
+            }
         )
 
-        // Botón Continuar original
+        EstadoGuardado(
+            cargando = state.cargando,
+            guardado = state.perfilId != null,
+            error = state.errorServidor
+        )
+
         Button(
-            onClick = {
-                if (viewModel.validarFormulario()) {
-                    onContinuar()
-                }
-            },
+            onClick = { viewModel.guardarEnBackend(onContinuar) },
+            enabled = !state.cargando,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Continuar")

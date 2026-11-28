@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.tiotecpreventivo.data.remote.AlertasRepository
 import com.example.tiotecpreventivo.data.remote.KevVulnerability
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 sealed interface AlertasUiState {
@@ -42,13 +43,9 @@ class AlertasViewModel : ViewModel() {
             uiState = try {
                 val alertas = repository.obtenerAlertas()
 
-                if (alertas.isEmpty()) {
-                    AlertasUiState.Error(
-                        "No hay alertas disponibles en este momento."
-                    )
-                } else {
-                    AlertasUiState.Exito(alertas)
-                }
+                AlertasUiState.Exito(alertas)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AlertasUiState.Error(
                     "No se pudieron cargar las alertas de seguridad."

@@ -28,6 +28,8 @@ import com.example.tiotecpreventivo.viewmodel.EvaluacionViewModel
 @Composable
 fun EvaluacionScreen(
     viewModel: EvaluacionViewModel,
+    perfilId: Long,
+    dispositivoId: Long,
     onFinalizar: () -> Unit
 ) {
     val state = viewModel.uiState
@@ -85,6 +87,7 @@ fun EvaluacionScreen(
         ) {
             Button(
                 onClick = { viewModel.responder(true) },
+                enabled = !state.cargandoServidor,
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (respuestaActual == true) {
@@ -99,6 +102,7 @@ fun EvaluacionScreen(
 
             Button(
                 onClick = { viewModel.responder(false) },
+                enabled = !state.cargandoServidor,
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (respuestaActual == false) {
@@ -119,12 +123,19 @@ fun EvaluacionScreen(
             )
         }
 
+        EstadoGuardado(
+            cargando = state.cargandoServidor,
+            guardado = state.evaluacionId != null,
+            error = state.errorServidor
+        )
+
         Button(
             onClick = {
                 if (viewModel.siguiente()) {
-                    onFinalizar()
+                    viewModel.guardarEnBackend(perfilId, dispositivoId, onFinalizar)
                 }
             },
+            enabled = !state.cargandoServidor,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(

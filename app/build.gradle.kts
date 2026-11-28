@@ -4,6 +4,16 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+val backendUrl = providers.gradleProperty("backendBaseUrl").orElse("http://127.0.0.1:8080/")
+
+val releaseStore = providers.environmentVariable("TIOTEC_KEYSTORE")
+val releaseStorePassword = providers.environmentVariable("TIOTEC_STORE_PASSWORD")
+val releaseKeyAlias = providers.environmentVariable("TIOTEC_KEY_ALIAS")
+val releaseKeyPassword = providers.environmentVariable("TIOTEC_KEY_PASSWORD")
+val releaseSigningReady = listOf(
+    releaseStore, releaseStorePassword, releaseKeyAlias, releaseKeyPassword
+).all { !it.orNull.isNullOrBlank() }
+
 android {
     namespace = "com.example.tiotecpreventivo"
 
@@ -12,6 +22,10 @@ android {
     }
 
     defaultConfig {
+        val url = backendUrl.get().trimEnd('/') + "/"
+        buildConfigField("String", "BACKEND_BASE_URL", "\"$url\"")
+        manifestPlaceholders["backendCleartext"] = url.startsWith("http://").toString()
+
         applicationId = "com.example.tiotecpreventivo"
         minSdk = 24
         targetSdk = 37
@@ -22,15 +36,23 @@ android {
             "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (releaseSigningReady) {
+            create("publication") {
+                storeFile = rootProject.file(releaseStore.get())
+                storePassword = releaseStorePassword.get()
+                keyAlias = releaseKeyAlias.get()
+                keyPassword = releaseKeyPassword.get()
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (releaseSigningReady) signingConfig = signingConfigs.getByName("publication")
             optimization {
-                enable = true
-                packageScope = setOf(
-                    "androidx.**",
-                    "kotlin.**",
-                    "kotlinx.**"
-                )
+                // La optimización parcial causaba IllegalAccessError al iniciar WorkManager.
+                enable = false
             }
         }
     }
@@ -42,6 +64,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

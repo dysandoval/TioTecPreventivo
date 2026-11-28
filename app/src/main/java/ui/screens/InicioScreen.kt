@@ -23,7 +23,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun InicioScreen(onComenzar: () -> Unit) {
+fun InicioScreen(
+    onComenzar: () -> Unit,
+    onAbrirRegistros: () -> Unit,
+    onAbrirAlertas: () -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -94,6 +98,14 @@ fun InicioScreen(onComenzar: () -> Unit) {
                 text = "Comenzar evaluación",
                 style = MaterialTheme.typography.titleMedium
             )
+        }
+
+        Button(onClick = onAbrirRegistros, modifier = Modifier.fillMaxWidth()) {
+            Text("Consultar registros")
+        }
+
+        Button(onClick = onAbrirAlertas, modifier = Modifier.fillMaxWidth()) {
+            Text("Alertas de seguridad")
         }
 
         Text(
