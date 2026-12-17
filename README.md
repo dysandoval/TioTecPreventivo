@@ -1,5 +1,14 @@
 # TíoTec Preventivo
 
+## Revisión 1.1 — Entrega EFT
+
+- [Código actualizado y documentación (ZIP)](TioTecPreventivo-Equipo8-Revision-1.1.zip)
+- [Estado de las pruebas](Estado-pruebas-1.1.md)
+- [18 comprobaciones Java aprobadas](Verificacion-logica-Java.txt)
+
+La revisión 1.1 incluye cuentas, roles, CRUD y dos instancias Spring Boot. Para ejecutar esa revisión, descarga y descomprime el ZIP y sigue su README. Las carpetas de código de la rama principal y las instrucciones que siguen corresponden a la versión anterior hasta integrar el parche incluido en el paquete. La firma del APK 1.1 y la ejecución final de las suites automatizadas quedan pendientes.
+
+
 Aplicación Android en Kotlin y Jetpack Compose para evaluar hábitos de seguridad digital. El flujo registra un perfil ficticio y un dispositivo, plantea seis preguntas, calcula el nivel de riesgo y muestra recomendaciones y un checklist. La foto de perfil es opcional y permanece en el dispositivo.
 
 ## Arquitectura
