@@ -1,0 +1,35 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Calculating task graph as no cached configuration is available for tasks: :app:testDebugUnitTest :app:verificarCoberturaLogica :app:assembleDebug
+
+1 problem was found storing the configuration cache.
+- Task `:app:kspDebugKotlin` of type `com.google.devtools.ksp.gradle.KspAATask`: error writing value of type 'org.gradle.api.internal.file.collections.DefaultConfigurableFileCollection'
+
+See the complete report at file://<raiz-del-proyecto>/build/reports/configuration-cache/4gzg3mnp0mh6y0astm90yl2dp/j7ueqg6fjnrz3fj2s2y7wyoh/configuration-cache-report.html
+
+[Incubating] Problems report is available at: file://<raiz-del-proyecto>/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Configuration cache state could not be cached: field `__kspClasspath__` of task `:app:kspDebugKotlin` of type `com.google.devtools.ksp.gradle.KspAATask`: error writing value of type 'org.gradle.api.internal.file.collections.DefaultConfigurableFileCollection'
+> Could not resolve all files for configuration ':app:detachedConfiguration4'.
+   > Could not resolve com.google.devtools.ksp:symbol-processing-aa-embeddable:2.3.12.
+     Required by:
+         project ':app'
+      > No cached version of com.google.devtools.ksp:symbol-processing-aa-embeddable:2.3.12 available for offline mode.
+      > No cached version of com.google.devtools.ksp:symbol-processing-aa-embeddable:2.3.12 available for offline mode.
+   > Could not resolve org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.10.2.
+     Required by:
+         project ':app'
+      > No cached version of org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.10.2 available for offline mode.
+      > No cached version of org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.10.2 available for offline mode.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 7s
+Configuration cache entry discarded due to serialization error.
