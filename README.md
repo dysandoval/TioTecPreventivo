@@ -6,7 +6,7 @@ Aplicación Android para que personas con distintos niveles de experiencia digit
 
 ## Estado de esta revisión
 
-El código fuente de la revisión 1.1 (versionCode 2) incorpora una ampliación de las tarjetas CISA y 12 nuevas pruebas JUnit para Spring Boot. El APK original y los reportes históricos se conservan como evidencia de la versión anterior; no contienen estas modificaciones. Consulta [Cierre de entrega](docs/Cierre-de-entrega.md) antes de entregar. La compilación completa de la revisión y la prueba en un teléfono físico siguen pendientes.
+El código fuente de la revisión 1.1 (versionCode 2) incorpora una ampliación de las tarjetas CISA y 12 nuevas pruebas JUnit para Spring Boot. El APK original y los reportes históricos se conservan como evidencia de la versión anterior; no contienen estas modificaciones. Para ubicar y modificar pantallas, botones o formularios, descarga la [Guía rápida de TíoTec](docs/Guia-Rapida-TioTecPreventivo.docx). Consulta [Cierre de entrega](docs/Cierre-de-entrega.md) antes de entregar. La compilación completa de la revisión y la prueba en un teléfono físico siguen pendientes.
 
 ## Funcionalidades
 
