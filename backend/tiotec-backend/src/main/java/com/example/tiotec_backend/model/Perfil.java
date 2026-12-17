@@ -14,6 +14,8 @@ public class Perfil {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private Long cuentaId;
+
     @NotBlank(message = "El nombre es obligatorio.")
     @Size(min = 3, message = "El nombre debe tener al menos 3 caracteres.")
     private String nombre;
@@ -28,6 +30,10 @@ public class Perfil {
         this.nombre = nombre;
         this.nivelExperiencia = nivelExperiencia;
     }
+
+    public Long getCuentaId() { return cuentaId; }
+
+    public void setCuentaId(Long cuentaId) { this.cuentaId = cuentaId; }
 
     public Long getId() {
         return id;

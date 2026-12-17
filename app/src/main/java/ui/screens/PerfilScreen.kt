@@ -1,10 +1,11 @@
 package com.example.tiotecpreventivo.ui.screens
 
 import android.Manifest
-import android.content.Context
+import android.content.ActivityNotFoundException
 import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -31,7 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +46,7 @@ import androidx.core.content.FileProvider
 import coil.compose.AsyncImage
 import com.example.tiotecpreventivo.viewmodel.PerfilViewModel
 import java.io.File
+import java.io.IOException
 
 @Composable
 fun PerfilScreen(
@@ -54,32 +56,41 @@ fun PerfilScreen(
     val state = viewModel.uiState
     val context = LocalContext.current
 
-    // Estados para la foto
-    var imageUri by remember { mutableStateOf<Uri?>(null) }
-    var tempUri by remember { mutableStateOf<Uri?>(null) }
+    var imageUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var tempUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var errorFoto by rememberSaveable { mutableStateOf<String?>(null) }
 
-    // Launcher para tomar la foto
-    val cameraLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.TakePicture()
-    ) { success ->
-        if (success) {
-            imageUri = tempUri
-        }
+    val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { tomada ->
+        val pendiente = tempUri
+        if (tomada && pendiente != null) imageUri = pendiente
+        else pendiente?.let { context.contentResolver.delete(it, null, null) }
+        tempUri = null
     }
 
-    // Launcher para solicitar el permiso de cámara
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        if (isGranted) {
-            val photoFile = createImageFile(context)
-            val uri = FileProvider.getUriForFile(
-                context,
-                "${context.packageName}.fileprovider",
-                photoFile
-            )
+    val tomarFoto: () -> Unit = {
+        errorFoto = null
+        try {
+            val archivo = File.createTempFile("perfil_", ".jpg", File(context.cacheDir, "fotos").apply { mkdirs() })
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", archivo)
             tempUri = uri
             cameraLauncher.launch(uri)
+        } catch (_: ActivityNotFoundException) {
+            tempUri?.let { context.contentResolver.delete(it, null, null) }
+            tempUri = null
+            errorFoto = "Este dispositivo no tiene una cámara disponible."
+        } catch (_: IOException) {
+            errorFoto = "No se pudo preparar la foto."
+        } catch (_: SecurityException) {
+            errorFoto = "No se pudo acceder a la cámara."
+        }
+    }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { permitido ->
+        if (permitido) tomarFoto() else errorFoto = "Puedes continuar sin foto o elegir una de la galería."
+    }
+    val galeria = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            imageUri = uri
+            errorFoto = null
         }
     }
 
@@ -104,7 +115,6 @@ fun PerfilScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Visor de foto de perfil
         Box(
             modifier = Modifier
                 .size(120.dp)
@@ -129,34 +139,20 @@ fun PerfilScreen(
             }
         }
 
-        // Botón opcional para la foto
-        OutlinedButton(
-            onClick = {
-                val hasPermission = ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.CAMERA
-                ) == PackageManager.PERMISSION_GRANTED
-
-                if (hasPermission) {
-                    val photoFile = createImageFile(context)
-                    val uri = FileProvider.getUriForFile(
-                        context,
-                        "${context.packageName}.fileprovider",
-                        photoFile
-                    )
-                    tempUri = uri
-                    cameraLauncher.launch(uri)
-                } else {
-                    permissionLauncher.launch(Manifest.permission.CAMERA)
-                }
-            }
-        ) {
+        OutlinedButton(onClick = {
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA)
+                == PackageManager.PERMISSION_GRANTED) tomarFoto()
+            else permissionLauncher.launch(Manifest.permission.CAMERA)
+        }) {
             Text(if (imageUri == null) "Tomar foto de perfil (Opcional)" else "Cambiar foto")
         }
+        OutlinedButton(onClick = {
+            galeria.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }) { Text("Elegir foto de la galería") }
+        errorFoto?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Campo Nombre
         OutlinedTextField(
             modifier = Modifier.fillMaxWidth().testTag("perfil-nombre"),
             value = state.nombre,
@@ -181,7 +177,6 @@ fun PerfilScreen(
             }
         )
 
-        // Campo Nivel de Experiencia
         OutlinedTextField(
             modifier = Modifier.fillMaxWidth().testTag("perfil-experiencia"),
             value = state.nivelExperiencia,
@@ -221,14 +216,4 @@ fun PerfilScreen(
             Text("Continuar")
         }
     }
-}
-
-// Función para generar un archivo temporal seguro donde la cámara guardará la foto
-private fun createImageFile(context: Context): File {
-    val storageDir: File? = context.getExternalFilesDir(android.os.Environment.DIRECTORY_PICTURES)
-    return File.createTempFile(
-        "JPEG_${System.currentTimeMillis()}_",
-        ".jpg",
-        storageDir
-    )
 }

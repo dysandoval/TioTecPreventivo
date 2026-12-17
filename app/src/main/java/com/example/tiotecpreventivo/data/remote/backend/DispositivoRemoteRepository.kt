@@ -1,10 +1,8 @@
 package com.example.tiotecpreventivo.data.remote.backend
 
-class DispositivoRemoteRepository {
-
-    private val api = BackendRetrofitClient.retrofit
-        .create(DispositivoApiService::class.java)
-
+class DispositivoRemoteRepository(
+    private val api: DispositivoApiService = BackendRetrofitClient.retrofit.create(DispositivoApiService::class.java)
+) {
     suspend fun crearDispositivo(
         perfilId: Long,
         nombre: String,
@@ -20,6 +18,10 @@ class DispositivoRemoteRepository {
             )
         )
     }
+
+    suspend fun actualizar(id: Long, datos: DispositivoRequest) = api.actualizar(id, datos)
+
+    suspend fun eliminar(id: Long) = api.eliminar(id)
 
     suspend fun listarPorPerfil(
         perfilId: Long

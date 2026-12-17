@@ -1,0 +1,37 @@
+INSTRUMENTATION_STATUS: class=com.example.tiotecpreventivo.FlujoPreventivoTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+com.example.tiotecpreventivo.FlujoPreventivoTest:
+INSTRUMENTATION_STATUS: test=muestra_alertas_del_catalogo_cisa
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.example.tiotecpreventivo.FlujoPreventivoTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=muestra_alertas_del_catalogo_cisa
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.example.tiotecpreventivo.FlujoPreventivoTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=registra_perfil_y_dispositivo_evalua_y_consulta_el_resultado
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.example.tiotecpreventivo.FlujoPreventivoTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=registra_perfil_y_dispositivo_evalua_y_consulta_el_resultado
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 44.093
+
+OK (2 tests)
+
+
+INSTRUMENTATION_CODE: -1

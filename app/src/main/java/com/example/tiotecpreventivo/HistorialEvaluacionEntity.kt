@@ -12,5 +12,6 @@ data class HistorialEvaluacionEntity(
     val respuestasSeguras: Int,
     val recomendaciones: String,
     val accionesCompletadas: Int,
-    val accionesTotales: Int
+    val accionesTotales: Int,
+    val espacioLocal: String? = null
 )

@@ -11,4 +11,7 @@ public interface EvaluacionRepository
     List<Evaluacion> findByPerfilId(Long perfilId);
 
     List<Evaluacion> findByDispositivoId(Long dispositivoId);
+    boolean existsByPerfilId(Long perfilId);
+    boolean existsByDispositivoId(Long dispositivoId);
+    List<Evaluacion> findByPerfilIdIn(List<Long> perfiles);
 }

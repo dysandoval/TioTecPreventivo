@@ -1,10 +1,16 @@
+import org.gradle.testing.jacoco.tasks.JacocoCoverageVerification
+import org.gradle.testing.jacoco.tasks.JacocoReport
+
 plugins {
+    id("jacoco")
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
 
 val backendUrl = providers.gradleProperty("backendBaseUrl").orElse("http://127.0.0.1:8080/")
+
+val cuentasUrl = providers.gradleProperty("cuentasBaseUrl").orElse("http://127.0.0.1:8081/")
 
 val releaseStore = providers.environmentVariable("TIOTEC_KEYSTORE")
 val releaseStorePassword = providers.environmentVariable("TIOTEC_STORE_PASSWORD")
@@ -24,13 +30,16 @@ android {
     defaultConfig {
         val url = backendUrl.get().trimEnd('/') + "/"
         buildConfigField("String", "BACKEND_BASE_URL", "\"$url\"")
-        manifestPlaceholders["backendCleartext"] = url.startsWith("http://").toString()
+        val cuentas = cuentasUrl.get().trimEnd('/') + "/"
+        buildConfigField("String", "CUENTAS_BASE_URL", "\"$cuentas\"")
+        manifestPlaceholders["backendCleartext"] =
+            (url.startsWith("http://") || cuentas.startsWith("http://")).toString()
 
         applicationId = "com.example.tiotecpreventivo"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
 
         testInstrumentationRunner =
             "androidx.test.runner.AndroidJUnitRunner"
@@ -51,7 +60,6 @@ android {
         release {
             if (releaseSigningReady) signingConfig = signingConfigs.getByName("publication")
             optimization {
-                // La optimización parcial causaba IllegalAccessError al iniciar WorkManager.
                 enable = false
             }
         }
@@ -97,6 +105,7 @@ dependencies {
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
 
     testImplementation(libs.junit)
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test-jvm:1.9.0")
 
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
@@ -105,4 +114,43 @@ dependencies {
 
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+jacoco {
+    toolVersion = "0.8.14"
+}
+
+val clasesLogicas = layout.buildDirectory.dir("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes")
+    .map { directorio ->
+        directorio.asFileTree.matching {
+            include("**/viewmodel/**", "**/data/**/*Repository*.class", "**/data/**/Rol*.class",
+                "**/data/**/SesionActiva*.class")
+            exclude("**/*UiState*.class", "**/editor/**")
+        }
+    }
+val datosCobertura = layout.buildDirectory.file("outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec")
+
+tasks.register<JacocoReport>("coberturaLogica") {
+    dependsOn("testDebugUnitTest")
+    executionData(datosCobertura)
+    classDirectories.from(clasesLogicas)
+    sourceDirectories.from("src/main/java")
+    reports {
+        xml.required = true
+        html.required = true
+    }
+}
+
+tasks.register<JacocoCoverageVerification>("verificarCoberturaLogica") {
+    dependsOn("coberturaLogica")
+    executionData(datosCobertura)
+    classDirectories.from(clasesLogicas)
+    violationRules {
+        rule {
+            limit {
+                counter = "LINE"
+                minimum = "0.80".toBigDecimal()
+            }
+        }
+    }
 }

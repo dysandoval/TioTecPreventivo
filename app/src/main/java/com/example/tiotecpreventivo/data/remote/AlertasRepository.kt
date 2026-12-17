@@ -1,9 +1,9 @@
 package com.example.tiotecpreventivo.data.remote
 
-class AlertasRepository {
+class AlertasRepository(private val api: CisaApiService = CisaRetrofitClient.api) {
 
     suspend fun obtenerAlertas(): List<KevVulnerability> {
-        return CisaRetrofitClient.api
+        return api
             .obtenerCatalogo()
             .vulnerabilities
             .sortedByDescending { it.fechaAgregada }

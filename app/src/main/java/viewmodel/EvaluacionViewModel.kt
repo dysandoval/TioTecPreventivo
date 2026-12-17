@@ -6,6 +6,9 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.tiotecpreventivo.data.remote.backend.EvaluacionRemoteRepository
+import com.example.tiotecpreventivo.data.remote.backend.EvaluacionRequest
+import java.io.IOException
+import retrofit2.HttpException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -28,10 +31,9 @@ data class EvaluacionUiState(
     val evaluacionId: Long? = null
 )
 
-class EvaluacionViewModel : ViewModel() {
-
-    private val repository = EvaluacionRemoteRepository()
-
+class EvaluacionViewModel(
+    private val repository: EvaluacionRemoteRepository = EvaluacionRemoteRepository()
+) : ViewModel() {
     val preguntas = listOf(
         Pregunta("¿Mantienes activadas las actualizaciones automáticas?"),
         Pregunta("¿Realizas respaldos periódicos?"),
@@ -51,6 +53,8 @@ class EvaluacionViewModel : ViewModel() {
         "Utiliza contraseñas distintas y seguras para cada cuenta.",
         "Mantén actualizado el sistema operativo de tu dispositivo."
     )
+
+    private var evaluacionPorEditar: Long? = null
 
     var uiState by mutableStateOf(EvaluacionUiState())
         private set
@@ -164,17 +168,20 @@ class EvaluacionViewModel : ViewModel() {
             )
 
             val evaluacion = try {
-                repository.crearEvaluacion(
-                    perfilId = perfilId,
-                    dispositivoId = dispositivoId,
-                    nivelRiesgo = nivelRiesgo(),
-                    respuestasSeguras = respuestasSeguras(),
-                    recomendaciones = recomendaciones().joinToString("\n")
-                )
+                val datos = EvaluacionRequest(perfilId, dispositivoId, respuestasSeguras(), recomendaciones().joinToString("\n"))
+                val id = evaluacionPorEditar
+                if (id == null) {
+                    repository.crearEvaluacion(datos.perfilId, datos.dispositivoId, datos.respuestasSeguras, datos.recomendaciones)
+                } else {
+                    repository.actualizar(id, datos)
+                }
 
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Exception) {
+            } catch (e: HttpException) {
+                uiState = uiState.copy(cargandoServidor = false, errorServidor = mensajeRegistro(e.code()))
+                return@launch
+            } catch (e: IOException) {
                 uiState = uiState.copy(
                     cargandoServidor = false,
                     errorServidor =
@@ -187,7 +194,8 @@ class EvaluacionViewModel : ViewModel() {
         }
     }
 
-    fun reiniciar() {
+    fun reiniciar(edicionId: Long? = null) {
+        evaluacionPorEditar = edicionId
         uiState = EvaluacionUiState()
     }
 }

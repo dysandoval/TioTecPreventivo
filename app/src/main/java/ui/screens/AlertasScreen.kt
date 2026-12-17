@@ -45,10 +45,24 @@ fun AlertasScreen(onVolver: () -> Unit, viewModel: AlertasViewModel = viewModel(
                 items(state.alertas, key = { it.cveId }) { alerta ->
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(alerta.cveId, style = MaterialTheme.typography.titleMedium)
+                            Text(alerta.nombre, style = MaterialTheme.typography.titleMedium)
+                            Text(alerta.cveId, style = MaterialTheme.typography.labelMedium)
                             Text("${alerta.proveedor} · ${alerta.producto}")
-                            Text("Fecha de incorporación · ${alerta.fechaAgregada}")
+                            Text("Fecha de incorporación: ${alerta.fechaAgregada}")
+                            Text("Prioridad: alta (explotación conocida)", color = MaterialTheme.colorScheme.error)
+                            Text("Severidad CVSS: no informada por CISA KEV",
+                                style = MaterialTheme.typography.bodySmall)
+                            Text("Resumen", style = MaterialTheme.typography.titleSmall)
+                            Text(alerta.descripcion)
+                            Text("Acción recomendada", style = MaterialTheme.typography.titleSmall)
                             Text(alerta.accionRequerida)
+                            Text("Uso en campañas de ransomware: ${when (alerta.usoRansomware) {
+                                "Known" -> "Conocido"
+                                "Unknown" -> "Desconocido"
+                                else -> "No informado"
+                            }}", style = MaterialTheme.typography.bodySmall)
+                            Text("Fecha límite CISA: ${alerta.fechaLimite}",
+                                style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }

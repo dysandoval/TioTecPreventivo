@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EvaluacionRemoteRepository.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.example.tiotecpreventivo.data.remote.backend</a> &gt; <span class="el_source">EvaluacionRemoteRepository.kt</span></div><h1>EvaluacionRemoteRepository.kt</h1><pre class="source lang-java linenums">package com.example.tiotecpreventivo.data.remote.backend
+
+<span class="fc" id="L3">class EvaluacionRemoteRepository(</span>
+<span class="fc" id="L4">    private val api: EvaluacionApiService = BackendRetrofitClient.retrofit.create(EvaluacionApiService::class.java)</span>
+<span class="fc" id="L5">) {</span>
+    suspend fun crearEvaluacion(
+        perfilId: Long,
+        dispositivoId: Long,
+        respuestasSeguras: Int,
+        recomendaciones: String
+    ): EvaluacionResponse {
+<span class="fc" id="L12">        return api.crearEvaluacion(</span>
+<span class="fc" id="L13">            EvaluacionRequest(</span>
+<span class="fc" id="L14">                perfilId = perfilId,</span>
+<span class="fc" id="L15">                dispositivoId = dispositivoId,</span>
+<span class="fc" id="L16">                respuestasSeguras = respuestasSeguras,</span>
+<span class="fc" id="L17">                recomendaciones = recomendaciones</span>
+            )
+        )
+    }
+
+<span class="fc" id="L22">    suspend fun actualizar(id: Long, datos: EvaluacionRequest) = api.actualizar(id, datos)</span>
+
+<span class="fc" id="L24">    suspend fun eliminar(id: Long) = api.eliminar(id)</span>
+
+    suspend fun listarPorPerfil(
+        perfilId: Long
+    ): List&lt;EvaluacionResponse&gt; {
+<span class="fc" id="L29">        return api.listarPorPerfil(perfilId)</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

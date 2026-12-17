@@ -7,8 +7,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.tiotecpreventivo.data.remote.backend.BackendRetrofitClient
 import com.example.tiotecpreventivo.data.remote.backend.PerfilRequest
+import com.example.tiotecpreventivo.data.remote.backend.PerfilApiService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
+import java.io.IOException
 
 data class PerfilUiState(
     val nombre: String = "",
@@ -20,7 +23,7 @@ data class PerfilUiState(
     val errorServidor: String? = null
 )
 
-class PerfilViewModel : ViewModel() {
+class PerfilViewModel(private val api: PerfilApiService = BackendRetrofitClient.perfiles) : ViewModel() {
 
     var uiState by mutableStateOf(PerfilUiState())
         private set
@@ -41,10 +44,13 @@ class PerfilViewModel : ViewModel() {
 
         viewModelScope.launch {
             val perfil = try {
-                BackendRetrofitClient.perfiles.crearPerfil(solicitud)
+                api.crearPerfil(solicitud)
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Exception) {
+            } catch (e: HttpException) {
+                uiState = uiState.copy(cargando = false, errorServidor = mensajeRegistro(e.code()))
+                return@launch
+            } catch (e: IOException) {
                 uiState = uiState.copy(
                     cargando = false,
                     errorServidor = "No se pudo guardar el perfil. Revisa la conexión e inténtalo de nuevo."
@@ -76,14 +82,18 @@ class PerfilViewModel : ViewModel() {
 
     fun validarFormulario(): Boolean {
         val errorNombre =
-            if (uiState.nombre.trim().length < 3) {
+            if (uiState.nombre.trim().length > 80) {
+                "Usa hasta 80 caracteres."
+            } else if (uiState.nombre.trim().length < 3) {
                 "Ingresa un nombre ficticio de al menos 3 letras."
             } else {
                 null
             }
 
         val errorNivel =
-            if (uiState.nivelExperiencia.isBlank()) {
+            if (uiState.nivelExperiencia.trim().length > 80) {
+                "Usa hasta 80 caracteres."
+            } else if (uiState.nivelExperiencia.trim().length < 1) {
                 "Indica tu nivel de experiencia digital."
             } else {
                 null

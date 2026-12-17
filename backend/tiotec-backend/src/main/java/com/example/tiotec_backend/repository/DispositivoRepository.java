@@ -9,4 +9,7 @@ public interface DispositivoRepository
         extends JpaRepository<Dispositivo, Long> {
 
     List<Dispositivo> findByPerfilId(Long perfilId);
+    boolean existsByPerfilId(Long perfilId);
+    boolean existsByIdAndPerfilId(Long id, Long perfilId);
+    List<Dispositivo> findByPerfilIdIn(List<Long> perfiles);
 }

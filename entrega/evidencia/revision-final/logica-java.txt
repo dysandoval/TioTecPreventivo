@@ -1,0 +1,19 @@
+OK - Participante crea
+OK - Participante consulta solo propios
+OK - Participante edita propio
+OK - Participante no edita ajeno
+OK - Participante elimina propio
+OK - Participante no elimina sin propietario
+OK - Asesor crea y consulta
+OK - Asesor edita ajeno
+OK - Asesor no elimina
+OK - Auditor consulta sin crear
+OK - Auditor no modifica
+OK - Admin crea y consulta
+OK - Admin modifica
+OK - PBKDF2 acepta clave correcta
+OK - PBKDF2 rechaza clave incorrecta
+OK - Sales distintas para misma clave
+OK - Hash no contiene clave en texto
+OK - Token formato y aleatoriedad
+Comprobaciones Java independientes aprobadas: 18

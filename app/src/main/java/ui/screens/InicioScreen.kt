@@ -17,6 +17,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedButton
+import com.example.tiotecpreventivo.data.remote.backend.Cuenta
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -24,9 +26,13 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun InicioScreen(
+    cuenta: Cuenta,
     onComenzar: () -> Unit,
     onAbrirRegistros: () -> Unit,
-    onAbrirAlertas: () -> Unit
+    onAbrirAlertas: () -> Unit,
+    onAbrirHistorial: () -> Unit,
+    onEditarCuenta: () -> Unit,
+    onSalir: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -55,7 +61,9 @@ fun InicioScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        Card(
+        Text("${cuenta.nombre} · ${cuenta.rol.etiqueta}", style = MaterialTheme.typography.labelLarge)
+
+        if (cuenta.rol.puedeCrear()) Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -88,7 +96,7 @@ fun InicioScreen(
             }
         }
 
-        Button(
+        if (cuenta.rol.puedeCrear()) Button(
             onClick = onComenzar,
             modifier = Modifier
                 .fillMaxWidth()
@@ -108,10 +116,14 @@ fun InicioScreen(
             Text("Alertas de seguridad")
         }
 
-        Text(
-            text = "No necesitas conocimientos técnicos para comenzar.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        OutlinedButton(onClick = onAbrirHistorial, modifier = Modifier.fillMaxWidth()) {
+            Text("Historial de este dispositivo")
+        }
+        OutlinedButton(onClick = onEditarCuenta, modifier = Modifier.fillMaxWidth()) {
+            Text("Editar mi perfil")
+        }
+        OutlinedButton(onClick = onSalir, modifier = Modifier.fillMaxWidth()) {
+            Text("Cerrar sesión")
+        }
     }
 }

@@ -16,9 +16,9 @@ El equipo confirma que la aplicación actualizada y ambos servicios funcionan en
 
 ## Código y documentación
 
-El paquete `TioTecPreventivo-Equipo8-Revision-1.1.zip` contiene una copia organizada del código actualizado, documentación, evidencias anteriores y la nueva comprobación Java. No contiene el APK original ni llaves privadas. El ZIP es una copia de revisión; **no sustituye la incorporación de los archivos fuente a la rama principal**.
+El paquete `TioTecPreventivo-Equipo8-Revision-1.1.zip` contiene una copia organizada del código actualizado, documentación, evidencias anteriores y la nueva comprobación Java. No contiene el APK original ni llaves privadas. El ZIP fue publicado como copia de revisión. Los archivos fuente se incorporan al árbol del repositorio en el commit que actualiza este informe.
 
-El paquete contiene también un archivo `publicacion/Cambios-TioTecPreventivo.patch` y un README actualizado para integrar los cambios desde el historial original. Comprueba el parche y conserva cualquier cambio posterior del equipo. No fuerces el push.
+El paquete contiene también un archivo `publicacion/Cambios-TioTecPreventivo.patch` y un README actualizado para integrar los cambios desde el historial original. El parche se conserva como referencia histórica; no es necesario aplicarlo nuevamente a esta rama si ya contiene el código actualizado. No fuerces el push.
 
 ## Validación restante
 

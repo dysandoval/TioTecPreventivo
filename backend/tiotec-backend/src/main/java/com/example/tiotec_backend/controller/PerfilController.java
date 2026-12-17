@@ -1,70 +1,79 @@
 package com.example.tiotec_backend.controller;
 
+import com.example.tiotec_backend.acceso.Identidad;
 import com.example.tiotec_backend.model.Perfil;
+import com.example.tiotec_backend.repository.DispositivoRepository;
+import com.example.tiotec_backend.repository.EvaluacionRepository;
 import com.example.tiotec_backend.repository.PerfilRepository;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
+import static com.example.tiotec_backend.acceso.AccesoPreventivo.ACTOR;
+
 @RestController
 @RequestMapping("/perfiles")
-@CrossOrigin(origins = "*")
+@Profile("!cuentas")
 public class PerfilController {
+    record Datos(@NotBlank @Size(min = 3, max = 80) String nombre,
+                 @NotBlank @Size(max = 80) String nivelExperiencia) {}
 
-    private final PerfilRepository perfilRepository;
+    private final PerfilRepository perfiles;
+    private final DispositivoRepository dispositivos;
+    private final EvaluacionRepository evaluaciones;
 
-    public PerfilController(PerfilRepository perfilRepository) {
-        this.perfilRepository = perfilRepository;
+    public PerfilController(PerfilRepository perfiles, DispositivoRepository dispositivos,
+                            EvaluacionRepository evaluaciones) {
+        this.perfiles = perfiles;
+        this.dispositivos = dispositivos;
+        this.evaluaciones = evaluaciones;
     }
 
     @GetMapping
-    public List<Perfil> listarPerfiles() {
-        return perfilRepository.findAll();
+    public List<Perfil> listar(@RequestAttribute(ACTOR) Identidad actor) {
+        return actor.rol().puedeConsultarTodo() ? perfiles.findAll() : perfiles.findByCuentaId(actor.id());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Perfil> obtenerPerfil(@PathVariable Long id) {
-        return perfilRepository.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public Perfil obtener(@RequestAttribute(ACTOR) Identidad actor, @PathVariable Long id) {
+        return PermisosPreventivos.leer(actor, perfiles, id);
     }
 
     @PostMapping
-    public ResponseEntity<Perfil> crearPerfil(
-            @Valid @RequestBody Perfil perfil
-    ) {
-        Perfil perfilGuardado = perfilRepository.save(perfil);
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(perfilGuardado);
+    @ResponseStatus(HttpStatus.CREATED)
+    public Perfil crear(@RequestAttribute(ACTOR) Identidad actor, @Valid @RequestBody Datos datos) {
+        PermisosPreventivos.exigir(actor.rol().puedeCrear());
+        Perfil perfil = new Perfil(datos.nombre().trim(), datos.nivelExperiencia().trim());
+        perfil.setCuentaId(actor.id());
+        return perfiles.save(perfil);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Perfil> actualizarPerfil(
-            @PathVariable Long id,
-            @Valid @RequestBody Perfil datos
-    ) {
-        return perfilRepository.findById(id)
-                .map(perfil -> {
-                    perfil.setNombre(datos.getNombre());
-                    perfil.setNivelExperiencia(datos.getNivelExperiencia());
-
-                    Perfil actualizado = perfilRepository.save(perfil);
-                    return ResponseEntity.ok(actualizado);
-                })
-                .orElse(ResponseEntity.notFound().build());
+    @Transactional
+    public Perfil actualizar(@RequestAttribute(ACTOR) Identidad actor, @PathVariable Long id,
+                             @Valid @RequestBody Datos datos) {
+        Perfil perfil = PermisosPreventivos.editar(actor, perfiles, id);
+        perfil.setNombre(datos.nombre().trim());
+        perfil.setNivelExperiencia(datos.nivelExperiencia().trim());
+        return perfil;
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminarPerfil(@PathVariable Long id) {
-        if (!perfilRepository.existsById(id)) {
-            return ResponseEntity.notFound().build();
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    public void eliminar(@RequestAttribute(ACTOR) Identidad actor, @PathVariable Long id) {
+        Perfil perfil = PermisosPreventivos.bloquear(actor, perfiles, id);
+        PermisosPreventivos.eliminar(actor, perfil);
+        if (dispositivos.existsByPerfilId(id) || evaluaciones.existsByPerfilId(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Elimina primero las evaluaciones y dispositivos del perfil.");
         }
-
-        perfilRepository.deleteById(id);
-        return ResponseEntity.noContent().build();
+        perfiles.delete(perfil);
     }
 }

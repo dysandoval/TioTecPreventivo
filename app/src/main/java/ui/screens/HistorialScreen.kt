@@ -1,86 +1,67 @@
 package com.example.tiotecpreventivo.ui.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.tiotecpreventivo.viewmodel.HistorialViewModel
-import com.example.tiotecpreventivo.data.local.HistorialEvaluacionEntity
 
 @Composable
-fun HistorialScreen(
-    onVolver: () -> Unit,
-    historialViewModel: HistorialViewModel = viewModel()
-) {
+fun HistorialScreen(onVolver: () -> Unit, historialViewModel: HistorialViewModel = viewModel(factory = HistorialViewModel.Factory)) {
     val historial = historialViewModel.historial.collectAsState().value
+    var confirmar by remember { mutableStateOf<Long?>(null) }
+    val disponible = !historialViewModel.guardando
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+    LazyColumn(
+        Modifier.fillMaxSize().padding(horizontal = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(bottom = 24.dp)
     ) {
-        Text(
-            text = "Historial de evaluaciones",
-            style = MaterialTheme.typography.headlineMedium
-        )
-
-        if (historial.isEmpty()) {
-            Text(
-                text = "Aún no hay evaluaciones guardadas.",
-                style = MaterialTheme.typography.titleMedium
-            )
-        } else {
-            historial.forEach { evaluacion ->
-                Card(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = evaluacion.nivelRiesgo,
-                            style = MaterialTheme.typography.titleLarge
-                        )
-
-                        Text("Fecha: ${evaluacion.fecha}")
-                        Text(
-                            "Respuestas seguras: " +
-                                    "${evaluacion.respuestasSeguras} de 6"
-                        )
-                        Text(
-                            "Checklist: ${evaluacion.accionesCompletadas} " +
-                                    "de ${evaluacion.accionesTotales} acciones completadas"
-                        )
-                        Text(
-                            text = "Recomendaciones:",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Text(evaluacion.recomendaciones)
+        item {
+            TextButton(onClick = onVolver) { Text("Volver") }
+            Text("Historial de evaluaciones", style = MaterialTheme.typography.headlineMedium)
+            Text("Copias guardadas en este dispositivo")
+            historialViewModel.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            if (historial.isEmpty()) Text("Aún no hay evaluaciones guardadas.")
+        }
+        items(historial, key = { it.id }) { evaluacion ->
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(evaluacion.nivelRiesgo, style = MaterialTheme.typography.titleLarge)
+                    Text(evaluacion.fecha)
+                    Text("${evaluacion.respuestasSeguras} de 6 respuestas seguras")
+                    Text("${evaluacion.accionesCompletadas} de ${evaluacion.accionesTotales} acciones completadas")
+                    if (evaluacion.accionesTotales > 0) {
+                        TextButton(
+                            onClick = { historialViewModel.cambiarAvance(evaluacion.id, 1) },
+                            enabled = disponible && evaluacion.accionesCompletadas < evaluacion.accionesTotales
+                        ) { Text("Marcar una acción completada") }
+                        TextButton(
+                            onClick = { historialViewModel.cambiarAvance(evaluacion.id, -1) },
+                            enabled = disponible && evaluacion.accionesCompletadas > 0
+                        ) { Text("Desmarcar una acción") }
+                    }
+                    Text(evaluacion.recomendaciones)
+                    TextButton(onClick = { confirmar = evaluacion.id }, enabled = disponible) {
+                        Text("Eliminar copia local")
                     }
                 }
             }
         }
-
-        Button(
-            onClick = onVolver,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Volver")
-        }
+    }
+    confirmar?.let { id ->
+        AlertDialog(
+            onDismissRequest = { confirmar = null },
+            title = { Text("Eliminar copia local") },
+            text = { Text("El registro del servidor seguirá disponible.") },
+            confirmButton = {
+                Button(onClick = { historialViewModel.eliminar(id); confirmar = null }) { Text("Eliminar") }
+            },
+            dismissButton = { TextButton(onClick = { confirmar = null }) { Text("Cancelar") } }
+        )
     }
 }

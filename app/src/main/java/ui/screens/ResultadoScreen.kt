@@ -25,7 +25,7 @@ fun ResultadoScreen(
     onAbrirHistorial: () -> Unit,
     onVolverAlInicio: () -> Unit
 ) {
-    val historialViewModel: HistorialViewModel = composeViewModel()
+    val historialViewModel: HistorialViewModel = composeViewModel(factory = HistorialViewModel.Factory)
 
     val nivel = viewModel.nivelRiesgo()
     val respuestasSeguras = viewModel.respuestasSeguras()

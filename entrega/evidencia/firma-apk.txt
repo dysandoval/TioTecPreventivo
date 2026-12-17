@@ -1,0 +1,18 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=TioTec Preventivo Equipo 8, O=Evaluacion DSY1105, C=CL
+Signer #1 certificate SHA-256 digest: 788f176e76fdfcf678d5278b113b8bd86dd42355bea722a8af0fb22032b92c39
+Signer #1 certificate SHA-1 digest: f7e84ec2655900d8af4ba87f8a17c22b833ff874
+Signer #1 certificate MD5 digest: 876fe8f22fc28f80499cebd69331c705
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 3072
+Signer #1 public key SHA-256 digest: e54ee536697e5f687943d86753f01ab6c20445cec808fe234b129954fab9e02a
+Signer #1 public key SHA-1 digest: f6f547036131fc740ffcd825fbd5e23c2702f0d8
+Signer #1 public key MD5 digest: 211089c2f3af1ac2b5cf13528c0480fe
+APK SHA-256: CC35A676FFBD3D4EA90A4A7E232BF9154E6B2BA6D13BF655E0D21D33A9B07C80

@@ -8,6 +8,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.tiotecpreventivo.data.remote.backend.DispositivoRemoteRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
+import java.io.IOException
 
 data class DispositivoUiState(
     val nombre: String = "",
@@ -22,10 +24,9 @@ data class DispositivoUiState(
     val dispositivoId: Long? = null
 )
 
-class DispositivoViewModel : ViewModel() {
-
-    private val repository = DispositivoRemoteRepository()
-
+class DispositivoViewModel(
+    private val repository: DispositivoRemoteRepository = DispositivoRemoteRepository()
+) : ViewModel() {
     var uiState by mutableStateOf(DispositivoUiState())
         private set
 
@@ -68,21 +69,27 @@ class DispositivoViewModel : ViewModel() {
 
     fun validarFormulario(): Boolean {
         val errorNombre =
-            if (uiState.nombre.trim().length < 3) {
+            if (uiState.nombre.trim().length > 80) {
+                "Usa hasta 80 caracteres."
+            } else if (uiState.nombre.trim().length < 3) {
                 "Ingresa un nombre de al menos 3 letras."
             } else {
                 null
             }
 
         val errorTipo =
-            if (uiState.tipo.isBlank()) {
+            if (uiState.tipo.trim().length > 80) {
+                "Usa hasta 80 caracteres."
+            } else if (uiState.tipo.trim().length < 1) {
                 "Indica el tipo de dispositivo."
             } else {
                 null
             }
 
         val errorSistema =
-            if (uiState.sistemaOperativo.isBlank()) {
+            if (uiState.sistemaOperativo.trim().length > 80) {
+                "Usa hasta 80 caracteres."
+            } else if (uiState.sistemaOperativo.trim().length < 1) {
                 "Indica el sistema operativo."
             } else {
                 null
@@ -128,7 +135,10 @@ class DispositivoViewModel : ViewModel() {
 
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Exception) {
+            } catch (e: HttpException) {
+                uiState = uiState.copy(cargando = false, errorServidor = mensajeRegistro(e.code()))
+                return@launch
+            } catch (e: IOException) {
                 uiState = uiState.copy(
                     cargando = false,
                     errorServidor =

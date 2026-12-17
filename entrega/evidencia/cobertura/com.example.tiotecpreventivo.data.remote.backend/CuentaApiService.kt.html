@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CuentaApiService.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.example.tiotecpreventivo.data.remote.backend</a> &gt; <span class="el_source">CuentaApiService.kt</span></div><h1>CuentaApiService.kt</h1><pre class="source lang-java linenums">package com.example.tiotecpreventivo.data.remote.backend
+
+import retrofit2.http.Body
+import retrofit2.http.DELETE
+import retrofit2.http.Header
+import retrofit2.http.POST
+import retrofit2.http.PUT
+
+<span class="pc" id="L9">enum class Rol(val etiqueta: String) {</span>
+<span class="fc" id="L10">    PARTICIPANTE(&quot;Participante&quot;), ASESOR(&quot;Asesor&quot;), AUDITOR(&quot;Auditor&quot;), ADMINISTRADOR(&quot;Administrador&quot;);</span>
+
+<span class="fc bfc" id="L12" title="All 2 branches covered.">    fun puedeCrear() = this != AUDITOR</span>
+
+    fun puedeEditar(esPropio: Boolean) =
+<span class="fc bfc" id="L15" title="All 8 branches covered.">        this == ADMINISTRADOR || this == ASESOR || (this == PARTICIPANTE &amp;&amp; esPropio)</span>
+
+    fun puedeEliminar(esPropio: Boolean) =
+<span class="fc bfc" id="L18" title="All 6 branches covered.">        this == ADMINISTRADOR || (this == PARTICIPANTE &amp;&amp; esPropio)</span>
+}
+
+data class Cuenta(val id: Long, val nombre: String, val usuario: String, val rol: Rol, val espacioLocal: String)
+data class Sesion(val token: String, val cuenta: Cuenta, val codigoRecuperacion: String?)
+data class RegistroCuenta(val usuario: String, val nombre: String, val clave: String)
+data class EntradaCuenta(val usuario: String, val clave: String)
+data class RecuperarCuenta(val usuario: String, val codigo: String, val clave: String)
+data class CodigoRecuperacion(val codigoRecuperacion: String)
+data class EditarCuenta(val nombre: String)
+
+interface CuentaApiService {
+    @POST(&quot;cuentas/registro&quot;)
+    suspend fun registrar(@Body datos: RegistroCuenta): Sesion
+
+    @POST(&quot;cuentas/sesion&quot;)
+    suspend fun entrar(@Body datos: EntradaCuenta): Sesion
+
+    @DELETE(&quot;cuentas/sesion&quot;)
+    suspend fun salir(@Header(&quot;Authorization&quot;) token: String)
+
+    @POST(&quot;cuentas/recuperacion&quot;)
+    suspend fun recuperar(@Body datos: RecuperarCuenta): CodigoRecuperacion
+
+    @PUT(&quot;cuentas/me&quot;)
+    suspend fun editar(@Body datos: EditarCuenta, @Header(&quot;Authorization&quot;) token: String): Cuenta
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

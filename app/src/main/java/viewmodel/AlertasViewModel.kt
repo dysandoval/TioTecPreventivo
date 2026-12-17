@@ -23,9 +23,7 @@ sealed interface AlertasUiState {
     ) : AlertasUiState
 }
 
-class AlertasViewModel : ViewModel() {
-
-    private val repository = AlertasRepository()
+class AlertasViewModel(private val repository: AlertasRepository = AlertasRepository()) : ViewModel() {
 
     var uiState: AlertasUiState by mutableStateOf(
         AlertasUiState.Cargando

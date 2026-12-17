@@ -4,10 +4,12 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [HistorialEvaluacionEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -15,6 +17,12 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun historialEvaluacionDao(): HistorialEvaluacionDao
 
     companion object {
+        private val Migracion1A2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE historial_evaluaciones ADD COLUMN espacioLocal TEXT")
+            }
+        }
+
         @Volatile
         private var instancia: AppDatabase? = null
 
@@ -24,7 +32,7 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "tiotec_preventivo_database"
-                ).build().also { baseDeDatos ->
+                ).addMigrations(Migracion1A2).build().also { baseDeDatos ->
                     instancia = baseDeDatos
                 }
             }
