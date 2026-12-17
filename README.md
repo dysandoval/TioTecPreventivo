@@ -115,3 +115,10 @@ Estas tres capturas se obtuvieron en el emulador durante el flujo y la consulta 
 | Evaluación | Resultado | Checklist | Historial |
 | --- | --- | --- | --- |
 | ![Evaluación](docs/images/evaluacion.png.png) | ![Resultado](docs/images/resultado.png.png) | ![Checklist](docs/images/checklist.png.png) | ![Historial](docs/images/historial.png.png) |
+
+
+## Organización del trabajo
+
+- [Tablero Trello TioTecAPP](https://trello.com/b/4SN8mhkh/tiotecapp): planificación, asignación y seguimiento de tareas del equipo.
+- [Issues de GitHub](https://github.com/dysandoval/TioTecPreventivo/issues): seguimiento de requisitos y verificaciones pendientes.
+- [Historial de commits](https://github.com/dysandoval/TioTecPreventivo/commits/main/): registro de los cambios publicados.
