@@ -99,7 +99,7 @@ pwsh -File docs/verificar-servicios.ps1 -ClaveDemo 'DemoTiotec8'
 
 La tarea `verificarCoberturaLogica` mide las líneas ejecutables de los ViewModels, repositorios y reglas de rol y sesión con JaCoCo. Los reportes HTML y XML quedan en `app/build/reports/jacoco/coberturaLogica/`. Las pruebas unitarias usan dobles de los servicios REST y del DAO para controlar errores, reintentos y respuestas. La prueba de interfaz del flujo necesita ambos servicios y los túneles. La segunda usa Internet para CISA. El script HTTP usa las cuatro cuentas de demostración y se recomienda ejecutarlo contra bases H2 en memoria.
 
-Evidencia de la versión anterior: 20 pruebas unitarias Android y 2 instrumentadas aprobadas, 95,04 % de cobertura de líneas de lógica y 35 comprobaciones HTTP. Esta revisión agrega 12 pruebas JUnit de backend, pendientes de ejecutar con Maven, y 18 comprobaciones Java independientes efectivamente ejecutadas. [Verificación y evidencias](docs/Verificacion.md).
+Evidencia de la versión anterior: 20 pruebas unitarias Android y 2 instrumentadas aprobadas, 95,04 % de cobertura de líneas de lógica y 35 comprobaciones HTTP. En la revisión 1.1 se completaron 13 pruebas JUnit de backend (incluidos los 12 casos nuevos), 35 comprobaciones HTTP y 18 comprobaciones Java independientes. [Evidencia de backend actualizada](entrega/evidencia/revision-final/validacion-backend-20261217/README.md). [Verificación y evidencias](docs/Verificacion.md).
 
 ## Firma e instalación
 
@@ -133,4 +133,4 @@ adb install -r entrega/TioTecPreventivo-Equipo8.apk
 
 ## Estado de la revisión 1.1 publicada
 
-El código fuente actualizado está integrado en las carpetas `app/` y `backend/`. La copia comprimida [revisión 1.1](TioTecPreventivo-Equipo8-Revision-1.1.zip) conserva el estado previo a la integración. Consulta las [comprobaciones Java reejecutadas](entrega/evidencia/revision-final/Verificacion-logica-Java.txt) y el [estado de pruebas](Estado-pruebas-1.1.md). No se atribuyen a esta revisión los informes automatizados de la versión anterior.
+El código fuente actualizado está integrado en las carpetas `app/` y `backend/`. La copia comprimida [revisión 1.1](TioTecPreventivo-Equipo8-Revision-1.1.zip) conserva el estado previo a la integración. Consulta las [comprobaciones Java reejecutadas](entrega/evidencia/revision-final/Verificacion-logica-Java.txt) y el [estado de pruebas](Estado-pruebas-1.1.md). Los informes históricos de Android no se atribuyen a esta revisión. Las nuevas pruebas de backend se encuentran en la carpeta indicada.

@@ -18,10 +18,10 @@ Pablo Díaz y Dylan Sandoval · TíoTec Preventivo
 | Issue | Trabajo realizado / verificación pendiente |
 |---|---|
 | #3 | Tarjetas CISA muestran nombre, CVE, proveedor, producto, fecha, resumen, acción, prioridad y contexto ransomware. CISA KEV no contiene CVSS, por lo que su severidad se indica como no informada en lugar de inventarla. El equipo confirmó que la aplicación actualizada funciona; falta comprobar la pantalla específica y, si se requiere CVSS numérico, se necesita una fuente adicional. |
-| #4 | Se añadieron 12 casos JUnit (roles, hash, token, permisos, integridad y cálculo del riesgo). Las 18 comprobaciones Java independientes se ejecutan sin Spring; JUnit/Maven está pendiente por falta de acceso a las dependencias. |
+| #4 | Se añadieron 12 casos JUnit (roles, hash, token, permisos, integridad y cálculo del riesgo). Las 18 comprobaciones Java independientes se ejecutan sin Spring; JUnit/Maven: 13 pruebas aprobadas, incluidos los 12 casos nuevos. [Evidencia](../entrega/evidencia/revision-final/validacion-backend-20261217/README.md). |
 | #6 | El APK original está firmado y tiene evidencia de emulador. Pendiente regenerar el APK con el código nuevo, verificar firma e instalarlo en un teléfono físico. |
-| #16 | Registro, sesión, recuperación y cuatro roles ya implementados en el código recibido. |
-| #17 | CRUD Android y Room ya implementados en el código recibido. |
+| #16 | Registro, sesión, recuperación y cuatro roles implementados; las comprobaciones HTTP de backend pasaron. |
+| #17 | CRUD Android y Room implementados; las comprobaciones HTTP de CRUD pasaron. Falta repetir las pruebas instrumentadas de Android. |
 | #18 | Evidencia previa: 95,04 % de cobertura de líneas de lógica, 20 pruebas unitarias y 2 instrumentadas. Reejecutar Gradle en la versión revisada. |
 | #19 | README, guía de defensa, documentación de pruebas y cierre organizados. Enlace a [Tablero TioTecAPP](https://trello.com/b/4SN8mhkh/tiotecapp) incorporado. Código y documentación incluidos en este commit; pendiente la entrega y evidencia de la recompilación. |
 

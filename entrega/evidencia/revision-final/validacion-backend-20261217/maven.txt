@@ -1,0 +1,98 @@
+[INFO] Scanning for projects...
+[INFO] Loaded 24938 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO]
+[INFO] ---------------------< com.example:tiotec-backend >---------------------
+[INFO] Building  0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- clean:3.5.0:clean (default-clean) @ tiotec-backend ---
+[INFO] Deleting PROYECTO/backend/tiotec-backend/target
+[INFO]
+[INFO] --- resources:3.5.0:resources (default-resources) @ tiotec-backend ---
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO]
+[INFO] --- compiler:3.16.0:compile (default-compile) @ tiotec-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 19 source files with javac [debug parameters target 21] to target/classes
+[INFO]
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ tiotec-backend ---
+[INFO] skip non existing resourceDirectory PROYECTO/backend/tiotec-backend/src/test/resources
+[INFO]
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ tiotec-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 4 source files with javac [debug parameters target 21] to target/test-classes
+[INFO]
+[INFO] --- surefire:3.6.1:test (default-test) @ tiotec-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.example.tiotec_backend.TiotecBackendApplicationTests
+19:29:21.255 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.example.tiotec_backend.TiotecBackendApplicationTests]: TiotecBackendApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+19:29:21.330 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.example.tiotec_backend.TiotecBackendApplication for test class com.example.tiotec_backend.TiotecBackendApplicationTests
+19:29:21.421 [main] INFO org.springframework.boot.devtools.restart.RestartApplicationListener -- Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.0)
+
+2026-12-17T19:29:21.576-03:00  INFO 61 --- [tiotec-backend] [           main] c.e.t.TiotecBackendApplicationTests      : Starting TiotecBackendApplicationTests using Java 21.0.13.1 with PID 61 (started by agent in PROYECTO/backend/tiotec-backend)
+2026-12-17T19:29:21.577-03:00  INFO 61 --- [tiotec-backend] [           main] c.e.t.TiotecBackendApplicationTests      : No active profile set, falling back to 1 default profile: "default"
+2026-12-17T19:29:21.929-03:00  INFO 61 --- [tiotec-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-17T19:29:21.966-03:00  INFO 61 --- [tiotec-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 30 ms. Found 4 JPA repository interfaces.
+2026-12-17T19:29:22.239-03:00  INFO 61 --- [tiotec-backend] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-17T19:29:22.263-03:00  INFO 61 --- [tiotec-backend] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.15.Final
+2026-12-17T19:29:22.465-03:00  INFO 61 --- [tiotec-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-17T19:29:22.486-03:00  INFO 61 --- [tiotec-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-17T19:29:22.578-03:00  INFO 61 --- [tiotec-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:tiotec-arranque user=SA
+2026-12-17T19:29:22.580-03:00  INFO 61 --- [tiotec-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-17T19:29:22.609-03:00  INFO 61 --- [tiotec-backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:tiotec-arranque]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.5.252
+	Default catalog/schema: TIOTEC-ARRANQUE/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-17T19:29:23.088-03:00  INFO 61 --- [tiotec-backend] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-17T19:29:23.128-03:00  INFO 61 --- [tiotec-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-17T19:29:23.280-03:00  INFO 61 --- [tiotec-backend] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-17T19:29:23.959-03:00  INFO 61 --- [tiotec-backend] [           main] c.e.t.TiotecBackendApplicationTests      : Started TiotecBackendApplicationTests in 2.543 seconds (process running for 3.291)
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.886 s -- in com.example.tiotec_backend.TiotecBackendApplicationTests
+[INFO] Running com.example.tiotec_backend.controller.ControladoresPreventivosTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.256 s -- in com.example.tiotec_backend.controller.ControladoresPreventivosTest
+[INFO] Running com.example.tiotec_backend.acceso.SecretosTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.886 s -- in com.example.tiotec_backend.acceso.SecretosTest
+[INFO] Running com.example.tiotec_backend.acceso.RolTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.example.tiotec_backend.acceso.RolTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.5.1:jar (default-jar) @ tiotec-backend ---
+[INFO] Building jar: PROYECTO/backend/tiotec-backend/target/tiotec-backend-0.0.1-SNAPSHOT.jar
+[INFO]
+[INFO] --- spring-boot:4.2.0:repackage (repackage) @ tiotec-backend ---
+[INFO] Replacing main artifact PROYECTO/backend/tiotec-backend/target/tiotec-backend-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to PROYECTO/backend/tiotec-backend/target/tiotec-backend-0.0.1-SNAPSHOT.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  18.544 s
+[INFO] Finished at: 2026-12-17T19:29:32-03:00
+[INFO] ------------------------------------------------------------------------

@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.example.tiotec_backend.controller.ControladoresPreventivosTest
+-------------------------------------------------------------------------------
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.256 s -- in com.example.tiotec_backend.controller.ControladoresPreventivosTest

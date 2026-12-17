@@ -1,0 +1,6 @@
+cuentas-verificacion.log: :: Spring Boot ::                (v4.2.0)
+cuentas-verificacion.log:2026-12-17T19:30:04.585-03:00  INFO 5 --- [tiotec-cuentas] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8081 (http) with context path '/'
+cuentas-verificacion.log:2026-12-17T19:30:04.595-03:00  INFO 5 --- [tiotec-cuentas] [           main] c.e.t.TiotecBackendApplication           : Started TiotecBackendApplication in 3.589 seconds (process running for 4.047)
+preventivo-verificacion.log: :: Spring Boot ::                (v4.2.0)
+preventivo-verificacion.log:2026-12-17T19:30:04.493-03:00  INFO 6 --- [tiotec-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+preventivo-verificacion.log:2026-12-17T19:30:04.508-03:00  INFO 6 --- [tiotec-backend] [           main] c.e.t.TiotecBackendApplication           : Started TiotecBackendApplication in 3.5 seconds (process running for 3.96)

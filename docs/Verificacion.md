@@ -24,3 +24,7 @@ La defensa se evalúa presencialmente. El [recorrido de ensayo](Ensayo-defensa.m
 
 - Enlace a Trello incorporado en README.
 - Verificar la última versión publicada, realizar la subida del proyecto y el formulario individual en AVA según la pauta.
+
+## Validación adicional de la revisión 1.1
+
+El 17 de diciembre se ejecutaron 13 pruebas JUnit y 35 comprobaciones HTTP con éxito: [evidencia nueva de backend](../entrega/evidencia/revision-final/validacion-backend-20261217/README.md). Las pruebas Android y el APK de la revisión permanecen pendientes.
