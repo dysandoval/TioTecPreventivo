@@ -1,0 +1,27 @@
+openjdk version "21.0.13.1" 2026-11-17
+OpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)
+OpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)
+
+940fb4cbc646ab8bb5ae04d93a548766ac355dfc373c93faa7a9d9b07f6132ea  backend/tiotec-backend/src/main/java/com/example/tiotec_backend/acceso/Rol.java
+3f0774991b15fd41fa2172ddbc83d02fa546ec246e4a7e86d5a125ea7e6f6b3c  backend/tiotec-backend/src/main/java/com/example/tiotec_backend/acceso/Secretos.java
+5152325f4d7f1d2ca067395c1d3edb57691d2a9a5f0f63179b05aed7a13a8dcd  docs/pruebas/VerificarLogicaJava.java
+
+OK - Participante crea
+OK - Participante consulta solo propios
+OK - Participante edita propio
+OK - Participante no edita ajeno
+OK - Participante elimina propio
+OK - Participante no elimina sin propietario
+OK - Asesor crea y consulta
+OK - Asesor edita ajeno
+OK - Asesor no elimina
+OK - Auditor consulta sin crear
+OK - Auditor no modifica
+OK - Admin crea y consulta
+OK - Admin modifica
+OK - PBKDF2 acepta clave correcta
+OK - PBKDF2 rechaza clave incorrecta
+OK - Sales distintas para misma clave
+OK - Hash no contiene clave en texto
+OK - Token formato y aleatoriedad
+Comprobaciones Java independientes aprobadas: 18

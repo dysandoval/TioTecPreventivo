@@ -1,0 +1,25 @@
+# Estado de pruebas y revisión 1.1 — TíoTec Preventivo Equipo 8
+
+17 de diciembre de 2026. Este informe distingue evidencia histórica de una comprobación nueva.
+
+| Verificación | Resultado | Alcance |
+| --- | --- | --- |
+| Lógica Java de roles y contraseñas | 18/18 aprobadas | Reejecución de las clases reales Rol y Secretos de la revisión 1.1 con Java 21, sin dependencias Spring. |
+| Pruebas unitarias Android | 20 aprobadas, evidencia anterior | Pendiente ejecutar en la revisión 1.1. |
+| Cobertura de lógica Android | 556/585 líneas (95,04 %) | Informe JaCoCo anterior; no es una medición nueva. |
+| Pruebas instrumentadas Android | 2 aprobadas, evidencia anterior | Pendiente ejecutar en la revisión 1.1. |
+| HTTP (cuentas, roles y CRUD) | 35 comprobaciones aprobadas, evidencia anterior | Pendiente reejecutar con ambas instancias. |
+| JUnit backend | 12 casos nuevos incorporados | No ejecutados en esta revisión: descarga del Maven Wrapper bloqueada en el entorno de verificación. |
+| APK | Firma v2 y SHA-256 del APK original documentados | APK 1.1 y prueba física pendientes. |
+
+El equipo confirma que la aplicación actualizada y ambos servicios funcionan en su computador. No se dispone todavía de los informes automatizados correspondientes a esa instalación.
+
+## Código y documentación
+
+El paquete `TioTecPreventivo-Equipo8-Revision-1.1.zip` contiene una copia organizada del código actualizado, documentación, evidencias anteriores y la nueva comprobación Java. No contiene el APK original ni llaves privadas. El ZIP es una copia de revisión; **no sustituye la incorporación de los archivos fuente a la rama principal**.
+
+El paquete contiene también un archivo `publicacion/Cambios-TioTecPreventivo.patch` y un README actualizado para integrar los cambios desde el historial original. Comprueba el parche y conserva cualquier cambio posterior del equipo. No fuerces el push.
+
+## Validación restante
+
+En `backend/tiotec-backend/`: `mvnw.cmd clean verify`. Desde la raíz Android: `gradlew.bat :app:testDebugUnitTest :app:verificarCoberturaLogica` y `gradlew.bat :app:connectedDebugAndroidTest` con dispositivo autorizado. El script `docs/verificar-servicios.ps1` valida ambas APIs. Para firmar, seguir `docs/generar-apk.ps1` con llave privada conservada por el equipo. Las issues solo se deben cerrar cuando su aceptación esté comprobada y el código correspondiente publicado.
